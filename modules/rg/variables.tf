@@ -1,10 +1,10 @@
 variable "rgs" {
   description = "This is the variable to create resource group"
   type = map(object({
-    name = string
+    name     = string
     location = string
-    tags = map(string)
+    tags     = map(string)
   }))
   default = {}
-  
+
 }
