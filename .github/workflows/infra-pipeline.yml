@@ -28,7 +28,7 @@ jobs:
   terraform:
     name: Terraform Dev Deployment
 
-    runs-on: [self-hosted, linux, x64]
+    runs-on: [self-hosted, Windows, X64]
 
     defaults:
       run:
