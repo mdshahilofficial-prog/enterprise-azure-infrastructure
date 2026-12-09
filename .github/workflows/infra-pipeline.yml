@@ -1,13 +1,11 @@
 
 name: Enterprise Azure Infrastructure
 
-# Workflow triggers
 on:
   push:
     branches:
       - main
       - 'feature-*'
-      - 'feature/*'
 
   pull_request:
     branches:
@@ -28,7 +26,6 @@ env:
 
 jobs:
 
-  # STAGE 1: VALIDATION
   validation:
     name: Terraform Validation
     runs-on: [self-hosted, Windows, X64]
@@ -51,17 +48,15 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Terraform Init
-        run: terraform init -backend=false
+        run: terraform init -backend=false -input=false
 
       - name: Terraform Validate
         run: terraform validate
 
 
-  # STAGE 2: PLAN
   plan:
     name: Terraform Plan
     needs: validation
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, Windows, X64]
 
     defaults:
@@ -91,19 +86,26 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -input=false -out=tfplan
 
+      - name: Verify Plan File
+        run: |
+          Write-Host "Checking Terraform plan file..."
+          Get-ChildItem
+          if (-not (Test-Path "tfplan")) {
+            throw "Terraform plan file was not created."
+          }
+
       - name: Upload Terraform Plan
         uses: actions/upload-artifact@v4
         with:
           name: terraform-plan
           path: environment/dev/tfplan
+          if-no-files-found: error
 
 
-  # STAGE 3: APPLY
   apply:
     name: Terraform Apply
     needs: plan
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
     runs-on: [self-hosted, Windows, X64]
 
     defaults:
@@ -135,6 +137,12 @@ jobs:
         with:
           name: terraform-plan
           path: environment/dev
+
+      - name: Verify Downloaded Plan
+        run: |
+          if (-not (Test-Path "tfplan")) {
+            throw "Downloaded Terraform plan file not found."
+          }
 
       - name: Terraform Apply
         run: terraform apply -input=false -auto-approve tfplan
