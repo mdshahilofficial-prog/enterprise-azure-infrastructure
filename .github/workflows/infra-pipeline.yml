@@ -61,6 +61,7 @@ jobs:
   plan:
     name: Terraform Plan
     needs: validation
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, Windows, X64]
 
     defaults:
