@@ -36,7 +36,7 @@ jobs:
     defaults:
       run:
         working-directory: environment/dev
-        shell: pwsh
+        shell: powershell
 
     steps:
       - name: Checkout Repository
@@ -66,7 +66,7 @@ jobs:
     defaults:
       run:
         working-directory: environment/dev
-        shell: pwsh
+        shell: powershell
 
     steps:
       - name: Checkout Repository
@@ -108,7 +108,7 @@ jobs:
     defaults:
       run:
         working-directory: environment/dev
-        shell: pwsh
+        shell: powershell
 
     steps:
       - name: Checkout Repository
